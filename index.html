@@ -3,11 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>🎄 Invitación Navideña — Armemos el Arbolito</title>
-  <meta name="description" content="Tocá para abrir tu sobre y descubrir tu invitación navideña especial ❤️" />
-  <meta property="og:title" content="🎄 Tenés una invitación navideña especial ✨" />
-  <meta property="og:description" content="Tocá para abrir tu sobre y armemos el arbolito juntos ❤️" />
+  <title>🎄 Para Agus — Nuestro primer arbolito juntos</title>
+  <meta name="description" content="Tocá para abrir tu sobre y armemos nuestro primer arbolito juntos ❤️" />
+  <meta property="og:title" content="🎄 Agus, tenés una invitación navideña ✨" />
+  <meta property="og:description" content="Tocá para abrir tu sobre · Primer arbolito juntos ❤️" />
+  <meta property="og:image" content="https://jeroacha.github.io/navidad-con-agus/preview.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://jeroacha.github.io/navidad-con-agus/" />
   <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#071611" />
   <style>
     *, *::before, *::after {
@@ -885,7 +890,7 @@
     <!-- STAGE 1: ENVELOPE -->
     <section id="stageEnvelope" class="envelope-stage">
       <p class="eyebrow">Tenés una invitación especial</p>
-      <h1 class="hero-title">Para <span id="envRecipient" class="gold-shimmer">Mi Amor</span> ✨</h1>
+      <h1 class="hero-title">Para <span id="envRecipient" class="gold-shimmer">Agus</span> ✨</h1>
 
       <div id="envelopeWrapper" class="envelope-scene animate-float" role="button" tabindex="0" aria-label="Abrir sobre de invitación navideña">
         <div class="envelope-box">
@@ -942,7 +947,7 @@
             <span>✨</span>
           </div>
           <h2 class="card-title">
-            <span id="cardRecipient" class="gold-shimmer">Mi Amor</span>, ¿armamos el arbolito juntos?
+            <span id="cardRecipient" class="gold-shimmer">Agus</span>, ¿armamos el arbolito juntos?
           </h2>
           <p id="cardMessage" class="card-message">
             Llegó la época más linda del año y no hay mejor plan que compartirla con vos. Quiero que llenemos la casa de luces, música y momentos nuestros.
@@ -959,12 +964,12 @@
           <div class="subcard detail-item">
             <div class="detail-icon">🕗</div>
             <div class="detail-label">Horario</div>
-            <div id="cardTime" class="detail-value">20:00 hs</div>
+            <div id="cardTime" class="detail-value">19 hs</div>
           </div>
           <div class="subcard detail-item">
-            <div class="detail-icon">🧦</div>
-            <div class="detail-label">Dress Code</div>
-            <div id="cardDress" class="detail-value">Comodidad + abrazos</div>
+            <div class="detail-icon">✨</div>
+            <div class="detail-label">Detalle</div>
+            <div id="cardDress" class="detail-value">Primer arbolito juntos</div>
           </div>
         </div>
 
@@ -1090,7 +1095,7 @@
           <div class="ticket-emoji">🎟️✨🎄</div>
           <h3 class="ticket-title">¡Cita Navideña Confirmada!</h3>
           <p class="ticket-lead">
-            Te espero con el arbolito listo, <strong id="ticketRecipient" style="color:#fde68a;">Mi Amor</strong>. ¡Va a quedar hermoso! ❤️
+            Te espero con el arbolito listo, <strong id="ticketRecipient" style="color:#fde68a;">Agus</strong>. ¡Va a quedar hermoso! ❤️
           </p>
           <div class="ticket-summary">
             <div><strong>📅 Cuándo:</strong> <span id="ticketDate"></span> · <span id="ticketTime"></span></div>
@@ -1158,11 +1163,11 @@
 
   <script>
     const DEFAULT_CONFIG = {
-      recipient: "Mi Amor",
+      recipient: "Agus",
       sender: "Tu novio",
       date: "Martes 8 de Diciembre",
-      time: "20:00 hs",
-      dress: "Comodidad + abrazos",
+      time: "19 hs",
+      dress: "Primer arbolito juntos",
       message: "Llegó la época más linda del año y no hay mejor plan que compartirla con vos. Quiero que llenemos la casa de luces, música y momentos nuestros.",
       hideCustomize: new URLSearchParams(window.location.search).get("editar") !== "1"
     };
