@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🎄 Invitación Navideña — Armemos el Arbolito</title>
+  <meta name="description" content="Tocá para abrir tu sobre y descubrir tu invitación navideña especial ❤️" />
+  <meta property="og:title" content="🎄 Tenés una invitación navideña especial ✨" />
+  <meta property="og:description" content="Tocá para abrir tu sobre y armemos el arbolito juntos ❤️" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#071611" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html, body {
+      background-color: #071611;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, svg, [role="button"] {
+      touch-action: manipulation;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    @keyframes starPulse {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.7)); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 18px rgba(251, 191, 36, 1)); transform: scale(1.1); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.88) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .animate-float { animation: floatSlow 3.4s ease-in-out infinite; }
+    .animate-pop { animation: popIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .star-glow { animation: starPulse 2s ease-in-out infinite; transform-origin: center; }
+
+    .twinkle-1 { animation: twinkle 1.6s ease-in-out infinite; }
+    .twinkle-2 { animation: twinkle 2.1s ease-in-out 0.4s infinite; }
+    .twinkle-3 { animation: twinkle 1.8s ease-in-out 0.9s infinite; }
+    .twinkle-4 { animation: twinkle 2.3s ease-in-out 1.2s infinite; }
+
+    .envelope-scene {
+      perspective: 1000px;
+    }
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .envelope-open .envelope-flap {
+      transform: rotateX(180deg);
+    }
+    .gold-shimmer {
+      background: linear-gradient(90deg, #d97706, #fbbf24, #fef08a, #fbbf24, #d97706);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 4.5s linear infinite;
+    }
+
+    .festive-card {
+      background: linear-gradient(160deg, #0b241b 0%, #123528 48%, #0d261d 100%);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(254, 240, 138, 0.16);
+    }
+    .festive-subcard {
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      backdrop-filter: blur(6px);
+    }
+    .wax-seal {
+      background: radial-gradient(circle at 35% 30%, #ef4444 0%, #b91c1c 60%, #7f1d1d 100%);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.3);
+    }
+    .ornament-item {
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .ornament-item:hover {
+      transform: scale(1.2);
+    }
+    #snowCanvas, #confettiCanvas {
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-[#071611] text-slate-50 min-h-screen antialiased m-0 p-0 relative overflow-x-hidden">
+
+  <!-- Snow & Confetti Canvases -->
+  <canvas id="snowCanvas" class="fixed inset-0 w-full h-full z-0"></canvas>
+  <canvas id="confettiCanvas" class="fixed inset-0 w-full h-full z-40"></canvas>
+
+  <!-- Top Utility Bar -->
+  <header class="relative z-20 max-w-2xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 text-xs text-slate-300">
+      <span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+      <span>Edición Especial · 8 de Diciembre</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="btnSound" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#102a20] border border-[#274d3d] text-slate-50 hover:border-amber-400/60 transition flex items-center gap-1.5 cursor-pointer" title="Activar o silenciar melodía navideña">
+        <span id="soundIcon">🔔</span>
+        <span id="soundLabel" class="hidden sm:inline">Sonido</span>
+      </button>
+      <button id="btnCustomize" type="button" class="hidden px-3 py-1.5 rounded-full text-xs font-medium bg-[#102a20] border border-[#274d3d] text-slate-50 hover:border-amber-400/60 transition flex items-center gap-1.5 cursor-pointer">
+        <span>✏️</span>
+        <span>Personalizar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 max-w-2xl mx-auto px-4 py-6 pb-16">
+
+    <!-- STAGE 1: ENVELOPE -->
+    <section id="stageEnvelope" class="flex flex-col items-center justify-center py-10 sm:py-14">
+      <div class="text-center mb-6 space-y-1.5">
+        <p class="text-xs uppercase tracking-[0.22em] text-amber-400 font-semibold">Tenés una invitación especial</p>
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-50">
+          Para <span id="envRecipient" class="gold-shimmer">Mi Amor</span> ✨
+        </h1>
+      </div>
+
+      <div id="envelopeWrapper" class="envelope-scene w-full max-w-md cursor-pointer select-none animate-float" role="button" tabindex="0" aria-label="Abrir sobre de invitación navideña">
+        <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden shadow-2xl border border-amber-400/40" style="background: linear-gradient(145deg, #143d2e 0%, #0b241b 100%);">
+          <!-- Subtle diagonal envelope fold lines -->
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 250" preserveAspectRatio="none">
+            <polygon points="0,250 200,125 400,250" fill="rgba(255,255,255,0.035)" stroke="rgba(251,191,36,0.18)" stroke-width="1"/>
+            <line x1="0" y1="0" x2="200" y2="128" stroke="rgba(251,191,36,0.18)" stroke-width="1"/>
+            <line x1="400" y1="0" x2="200" y2="128" stroke="rgba(251,191,36,0.18)" stroke-width="1"/>
+          </svg>
+
+          <!-- Top Flap -->
+          <div class="envelope-flap absolute top-0 left-0 w-full h-[56%] z-10">
+            <svg class="w-full h-full" viewBox="0 0 400 140" preserveAspectRatio="none">
+              <polygon points="0,0 400,0 200,136" fill="#184735" stroke="rgba(251,191,36,0.35)" stroke-width="1.5"/>
+            </svg>
+          </div>
+
+          <!-- Wax Seal -->
+          <div class="absolute inset-0 flex items-center justify-center z-20">
+            <div class="wax-seal w-20 h-20 rounded-full flex flex-col items-center justify-center border-2 border-amber-300/60 transition-transform duration-200 hover:scale-110 active:scale-95">
+              <span class="text-2xl leading-none">🎄</span>
+              <span class="text-xs font-bold tracking-wider text-amber-100 mt-0.5">ABRIR</span>
+            </div>
+          </div>
+
+          <!-- Envelope Footer Label -->
+          <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs text-amber-100/80 z-10">
+            <span>De: <strong id="envSender" class="text-amber-200">Tu novio</strong></span>
+            <span>❄️ Navidad 2026</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-6 text-xs text-slate-300 text-center">
+        Tocá el sello rojo para abrir tu invitación 💌
+      </p>
+    </section>
+
+    <!-- STAGE 2: INVITATION CARD -->
+    <section id="stageInvitation" class="hidden space-y-6 animate-pop">
+
+      <!-- Main Festive Card -->
+      <div class="festive-card rounded-3xl p-5 sm:p-8 text-slate-100 relative overflow-hidden">
+        <!-- Decorative top fairy lights garland -->
+        <div class="flex items-center justify-between px-2 mb-5 opacity-90" aria-hidden="true">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d] twinkle-1"></span>
+          <span class="flex-1 h-px bg-amber-400/25 mx-1"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_10px_#fb7185] twinkle-2"></span>
+          <span class="flex-1 h-px bg-amber-400/25 mx-1"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 shadow-[0_0_10px_#6ee7b7] twinkle-3"></span>
+          <span class="flex-1 h-px bg-amber-400/25 mx-1"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d] twinkle-4"></span>
+          <span class="flex-1 h-px bg-amber-400/25 mx-1"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_10px_#fb7185] twinkle-1"></span>
+          <span class="flex-1 h-px bg-amber-400/25 mx-1"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-200 shadow-[0_0_10px_#fef08a] twinkle-2"></span>
+        </div>
+
+        <!-- Header -->
+        <div class="text-center space-y-2 mb-6">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-xs font-medium">
+            <span>✨</span>
+            <span>Misión Navideña Oficial</span>
+            <span>✨</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold leading-tight text-white">
+            <span id="cardRecipient" class="gold-shimmer">Mi Amor</span>, ¿armamos el arbolito juntos?
+          </h2>
+          <p id="cardMessage" class="text-sm text-emerald-100/90 max-w-lg mx-auto leading-relaxed">
+            Llegó la época más linda del año y no hay mejor plan que compartirla con vos. Quiero que llenemos la casa de luces, música y momentos nuestros.
+          </p>
+        </div>
+
+        <!-- Event Details Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7">
+          <div class="festive-subcard rounded-2xl p-3.5 text-center">
+            <div class="text-lg mb-1">📅</div>
+            <div class="text-xs uppercase tracking-wider text-amber-300/80 font-semibold">Cuándo</div>
+            <div id="cardDate" class="text-sm font-semibold text-white mt-0.5">Martes 8 de Diciembre</div>
+          </div>
+          <div class="festive-subcard rounded-2xl p-3.5 text-center">
+            <div class="text-lg mb-1">🕗</div>
+            <div class="text-xs uppercase tracking-wider text-amber-300/80 font-semibold">Horario</div>
+            <div id="cardTime" class="text-sm font-semibold text-white mt-0.5">20:00 hs</div>
+          </div>
+          <div class="festive-subcard rounded-2xl p-3.5 text-center">
+            <div class="text-lg mb-1">🧦</div>
+            <div class="text-xs uppercase tracking-wider text-amber-300/80 font-semibold">Dress Code</div>
+            <div id="cardDress" class="text-sm font-semibold text-white mt-0.5">Comodidad + abrazos</div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE CHRISTMAS TREE MINI-GAME -->
+        <div class="festive-subcard rounded-2xl p-4 sm:p-5 mb-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-amber-200 flex items-center gap-1.5">
+                <span>🎄</span>
+                <span>¡Vayamos practicando! Decorá el arbolito</span>
+              </h3>
+              <p class="text-xs text-emerald-100/75 mt-0.5">
+                Elegí un adorno y tocá el árbol para colgarlo (tocá un adorno puesto para sacarlo).
+              </p>
+            </div>
+            <span id="ornamentCount" class="text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-950/80 border border-amber-400/30 text-amber-200">
+              0 adornos
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+            <!-- SVG Tree -->
+            <div class="sm:col-span-7 flex flex-col items-center">
+              <svg id="treeSvg" viewBox="0 0 280 310" class="w-full max-w-[260px] h-auto select-none cursor-crosshair">
+                <defs>
+                  <radialGradient id="treeGlow" cx="50%" cy="48%" r="50%">
+                    <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.28"/>
+                    <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="pine1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#1f7a53"/>
+                    <stop offset="100%" stop-color="#0f4c32"/>
+                  </linearGradient>
+                  <linearGradient id="pine2" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#1a6b48"/>
+                    <stop offset="100%" stop-color="#0c3d28"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Background warm glow when lights are on -->
+                <circle id="treeBgGlow" cx="140" cy="155" r="130" fill="url(#treeGlow)" opacity="0" style="transition: opacity 0.5s ease;"/>
+
+                <!-- Snow base -->
+                <ellipse cx="140" cy="292" rx="95" ry="12" fill="rgba(255,255,255,0.14)"/>
+
+                <!-- Trunk -->
+                <rect x="122" y="254" width="36" height="36" rx="5" fill="#6b3e26" stroke="#4a2918" stroke-width="1.5"/>
+
+                <!-- Tree Foliage Tiers -->
+                <g id="treeFoliage">
+                  <path d="M140 150 L242 260 Q140 274 38 260 Z" fill="url(#pine2)" stroke="#258a5f" stroke-width="1.5" stroke-linejoin="round"/>
+                  <path d="M140 98 L220 198 Q140 210 60 198 Z" fill="url(#pine1)" stroke="#2ca06e" stroke-width="1.5" stroke-linejoin="round"/>
+                  <path d="M140 46 L198 134 Q140 144 82 134 Z" fill="url(#pine1)" stroke="#34b37d" stroke-width="1.5" stroke-linejoin="round"/>
+                </g>
+
+                <!-- Garland Wire -->
+                <path d="M98 118 Q140 136 184 116 M76 174 Q140 198 206 170 M54 234 Q140 262 228 228" fill="none" stroke="rgba(251,191,36,0.35)" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+                <!-- Twinkling Fairy Lights Layer -->
+                <g id="fairyLights" opacity="0" style="transition: opacity 0.45s ease;">
+                  <circle cx="115" cy="122" r="4" fill="#fde047" class="twinkle-1"/>
+                  <circle cx="142" cy="128" r="4" fill="#fb7185" class="twinkle-2"/>
+                  <circle cx="168" cy="121" r="4" fill="#6ee7b7" class="twinkle-3"/>
+                  <circle cx="96" cy="179" r="4.2" fill="#fbbf24" class="twinkle-4"/>
+                  <circle cx="126" cy="188" r="4.2" fill="#f43f5e" class="twinkle-1"/>
+                  <circle cx="158" cy="187" r="4.2" fill="#fef08a" class="twinkle-2"/>
+                  <circle cx="187" cy="177" r="4.2" fill="#38bdf8" class="twinkle-3"/>
+                  <circle cx="76" cy="239" r="4.5" fill="#fb7185" class="twinkle-2"/>
+                  <circle cx="110" cy="249" r="4.5" fill="#fde047" class="twinkle-4"/>
+                  <circle cx="144" cy="252" r="4.5" fill="#6ee7b7" class="twinkle-1"/>
+                  <circle cx="178" cy="247" r="4.5" fill="#fbbf24" class="twinkle-3"/>
+                  <circle cx="208" cy="236" r="4.5" fill="#f43f5e" class="twinkle-2"/>
+                </g>
+
+                <!-- Top Star -->
+                <g id="topStarGroup" class="cursor-pointer" role="button" tabindex="0" aria-label="Poner la estrella en la punta">
+                  <polygon id="topStar" points="140,14 146,30 164,30 150,40 155,56 140,46 125,56 130,40 116,30 134,30"
+                    fill="rgba(251,191,36,0.22)" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 2"
+                    style="transition: all 0.35s ease;" />
+                </g>
+
+                <!-- Placed Ornaments Layer -->
+                <g id="ornamentsLayer"></g>
+              </svg>
+              <p id="starHint" class="text-xs text-amber-200/80 text-center mt-1">
+                Tip: Tocá la estrella de la punta para coronar el árbol ⭐
+              </p>
+            </div>
+
+            <!-- Ornament Controls -->
+            <div class="sm:col-span-5 space-y-3">
+              <div>
+                <div class="text-xs font-semibold text-emerald-100/80 mb-2">Elegí tu adorno:</div>
+                <div id="ornamentPalette" class="grid grid-cols-3 gap-2">
+                  <button type="button" data-ornament="🔴" class="orn-btn py-2 rounded-xl text-lg bg-amber-400/20 border-2 border-amber-300 transition cursor-pointer" title="Esfera roja">🔴</button>
+                  <button type="button" data-ornament="🟡" class="orn-btn py-2 rounded-xl text-lg bg-white/5 border border-white/15 hover:border-amber-300/60 transition cursor-pointer" title="Esfera dorada">🟡</button>
+                  <button type="button" data-ornament="❤️" class="orn-btn py-2 rounded-xl text-lg bg-white/5 border border-white/15 hover:border-amber-300/60 transition cursor-pointer" title="Corazón">❤️</button>
+                  <button type="button" data-ornament="🎀" class="orn-btn py-2 rounded-xl text-lg bg-white/5 border border-white/15 hover:border-amber-300/60 transition cursor-pointer" title="Moño">🎀</button>
+                  <button type="button" data-ornament="🍬" class="orn-btn py-2 rounded-xl text-lg bg-white/5 border border-white/15 hover:border-amber-300/60 transition cursor-pointer" title="Caramelo">🍬</button>
+                  <button type="button" data-ornament="❄️" class="orn-btn py-2 rounded-xl text-lg bg-white/5 border border-white/15 hover:border-amber-300/60 transition cursor-pointer" title="Copo de nieve">❄️</button>
+                </div>
+              </div>
+
+              <div class="space-y-2 pt-1">
+                <button id="btnToggleLights" type="button" class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/50 text-amber-100 transition flex items-center justify-center gap-2 cursor-pointer">
+                  <span>✨</span>
+                  <span id="lightsLabel">Encender las luces</span>
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="btnAutoDecorate" type="button" class="py-2 px-2.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/15 text-emerald-100 transition cursor-pointer">
+                    🪄 Magia
+                  </button>
+                  <button id="btnClearTree" type="button" class="py-2 px-2.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/15 text-emerald-100 transition cursor-pointer">
+                    🧹 Limpiar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NIGHT PLAN PICKER -->
+        <div class="festive-subcard rounded-2xl p-4 sm:p-5 mb-7">
+          <h3 class="text-sm font-bold text-amber-200 mb-1 flex items-center gap-1.5">
+            <span>🎁</span>
+            <span>Elegí qué no puede faltar esa noche</span>
+          </h3>
+          <p class="text-xs text-emerald-100/75 mb-3">Tocá todos los que quieras para armar nuestro combo perfecto:</p>
+          <div id="vibePicker" class="flex flex-wrap gap-2">
+            <button type="button" data-vibe="🍫 Mantecol y turrón" class="vibe-btn px-3 py-1.5 rounded-full text-xs font-medium bg-amber-400/20 border border-amber-300/60 text-amber-100 transition cursor-pointer" data-selected="true">🍫 Mantecol y turrón</button>
+            <button type="button" data-vibe="🎶 Villancicos y temazos" class="vibe-btn px-3 py-1.5 rounded-full text-xs font-medium bg-amber-400/20 border border-amber-300/60 text-amber-100 transition cursor-pointer" data-selected="true">🎶 Villancicos y temazos</button>
+            <button type="button" data-vibe="🥂 Brindis festivo" class="vibe-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white/5 border border-white/15 text-emerald-100 hover:border-amber-300/50 transition cursor-pointer" data-selected="false">🥂 Brindis festivo</button>
+            <button type="button" data-vibe="🍞 Pan dulce" class="vibe-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white/5 border border-white/15 text-emerald-100 hover:border-amber-300/50 transition cursor-pointer" data-selected="false">🍞 Pan dulce</button>
+            <button type="button" data-vibe="☕ Chocolate caliente" class="vibe-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white/5 border border-white/15 text-emerald-100 hover:border-amber-300/50 transition cursor-pointer" data-selected="false">☕ Chocolate caliente</button>
+            <button type="button" data-vibe="🎬 Peli navideña después" class="vibe-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white/5 border border-white/15 text-emerald-100 hover:border-amber-300/50 transition cursor-pointer" data-selected="false">🎬 Peli navideña después</button>
+            <button type="button" data-vibe="📸 Foto juntos con el árbol" class="vibe-btn px-3 py-1.5 rounded-full text-xs font-medium bg-amber-400/20 border border-amber-300/60 text-amber-100 transition cursor-pointer" data-selected="true">📸 Foto juntos con el árbol</button>
+          </div>
+        </div>
+
+        <!-- RSVP SECTION -->
+        <div id="rsvpSection" class="text-center space-y-4 pt-2 border-t border-amber-400/20">
+          <div class="space-y-1">
+            <p class="text-xs uppercase tracking-widest text-amber-300/80 font-semibold">Confirmá tu asistencia</p>
+            <h3 class="text-lg sm:text-xl font-bold text-white">¿Aceptás esta misión navideña conmigo?</h3>
+          </div>
+
+          <div id="rsvpButtonsArea" class="flex flex-wrap items-center justify-center gap-3 min-h-[64px] relative">
+            <button id="btnYes" type="button" class="px-6 py-3 rounded-2xl text-sm font-bold text-emerald-950 bg-gradient-to-r from-amber-300 via-yellow-300 to-amber-400 hover:brightness-110 shadow-lg shadow-amber-500/25 transition transform hover:scale-105 active:scale-95 cursor-pointer">
+              ¡Sí, obvio! Armemos el árbol 🎄❤️
+            </button>
+            <button id="btnNo" type="button" class="px-5 py-3 rounded-2xl text-xs font-semibold text-emerald-100/80 bg-white/5 border border-white/20 hover:bg-white/10 transition cursor-pointer">
+              Mmm, no sé...
+            </button>
+          </div>
+          <p id="noMessage" class="text-xs text-amber-200 min-h-[18px]"></p>
+        </div>
+
+        <!-- CONFIRMATION TICKET -->
+        <div id="confirmationTicket" class="hidden mt-4 rounded-2xl p-5 bg-gradient-to-br from-amber-400/15 via-emerald-900/60 to-rose-500/15 border border-amber-300/50 text-center space-y-3 animate-pop">
+          <div class="text-3xl">🎟️✨🎄</div>
+          <h3 class="text-xl font-bold text-amber-200">¡Cita Navideña Confirmada!</h3>
+          <p class="text-sm text-white">
+            Te espero con el arbolito listo, <strong id="ticketRecipient" class="text-amber-200">Mi Amor</strong>. ¡Va a quedar hermoso! ❤️
+          </p>
+          <div class="text-xs text-emerald-100/90 bg-black/25 rounded-xl p-3 space-y-1.5 text-left max-w-md mx-auto">
+            <div><strong class="text-amber-200">📅 Cuándo:</strong> <span id="ticketDate"></span> · <span id="ticketTime"></span></div>
+            <div><strong class="text-amber-200">🎄 Tu diseño:</strong> <span id="ticketTreeSummary"></span></div>
+            <div><strong class="text-amber-200">🎁 Combo elegido:</strong> <span id="ticketVibes"></span></div>
+            <div><strong class="text-amber-200">💌 Con amor:</strong> <span id="ticketSender"></span></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <a id="btnWhatsAppReply" href="#" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-400 text-emerald-950 hover:bg-emerald-300 transition cursor-pointer inline-flex items-center gap-1.5">
+              <span>💬</span>
+              <span>Responder por WhatsApp</span>
+            </a>
+            <button id="btnCopyReply" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-300 text-emerald-950 hover:bg-amber-200 transition cursor-pointer">
+              📋 Copiar texto
+            </button>
+            <button id="btnCelebrateAgain" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 text-white border border-white/20 hover:bg-white/15 transition cursor-pointer">
+              🎉 Confeti
+            </button>
+          </div>
+          <p id="copyFeedback" class="text-xs text-emerald-300 min-h-[16px]"></p>
+        </div>
+
+        <!-- Signature -->
+        <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-emerald-200/70">
+          <span>Con todo mi amor, <strong id="cardSender" class="text-amber-200">Tu novio</strong> ❤️</span>
+          <button id="btnCloseEnvelope" type="button" class="underline hover:text-amber-200 cursor-pointer">Volver al sobre</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CUSTOMIZE MODAL (enabled via ?editar=1) -->
+  <div id="customizeModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#102a20] border border-[#274d3d] text-slate-50 p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[#274d3d] pb-3">
+        <h3 class="text-base font-bold flex items-center gap-2">
+          <span>✏️</span>
+          <span>Personalizá el link para ella</span>
+        </h3>
+        <button id="btnCloseModal" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label for="inputRecipient" class="block font-medium mb-1 text-slate-300">Nombre de tu novia</label>
+          <input id="inputRecipient" type="text" class="w-full px-3 py-2 rounded-xl bg-[#071611] border border-[#274d3d] text-slate-50 focus:outline-none focus:border-amber-400" placeholder="Ej: Sofi, Cami, Mi Amor..." />
+        </div>
+        <div>
+          <label for="inputSender" class="block font-medium mb-1 text-slate-300">Tu nombre</label>
+          <input id="inputSender" type="text" class="w-full px-3 py-2 rounded-xl bg-[#071611] border border-[#274d3d] text-slate-50 focus:outline-none focus:border-amber-400" placeholder="Ej: Jero" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="inputDate" class="block font-medium mb-1 text-slate-300">Fecha</label>
+            <input id="inputDate" type="text" class="w-full px-3 py-2 rounded-xl bg-[#071611] border border-[#274d3d] text-slate-50 focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label for="inputTime" class="block font-medium mb-1 text-slate-300">Hora</label>
+            <input id="inputTime" type="text" class="w-full px-3 py-2 rounded-xl bg-[#071611] border border-[#274d3d] text-slate-50 focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+        <div>
+          <label for="inputDress" class="block font-medium mb-1 text-slate-300">Dress Code / Detalle</label>
+          <input id="inputDress" type="text" class="w-full px-3 py-2 rounded-xl bg-[#071611] border border-[#274d3d] text-slate-50 focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label for="inputMessage" class="block font-medium mb-1 text-slate-300">Mensaje romántico</label>
+          <textarea id="inputMessage" rows="3" class="w-full px-3 py-2 rounded-xl bg-[#071611] border border-[#274d3d] text-slate-50 focus:outline-none focus:border-amber-400"></textarea>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2 pt-2 border-t border-[#274d3d]">
+        <button id="btnCopyCustomLink" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-amber-400 text-emerald-950 hover:bg-amber-300 transition cursor-pointer">
+          🔗 Copiar link personalizado para mandarle
+        </button>
+        <p id="customLinkFeedback" class="text-xs text-emerald-300 text-center min-h-[16px]"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_CONFIG = {
+      recipient: "Mi Amor",
+      sender: "Tu novio",
+      date: "Martes 8 de Diciembre",
+      time: "20:00 hs",
+      dress: "Comodidad + abrazos",
+      message: "Llegó la época más linda del año y no hay mejor plan que compartirla con vos. Quiero que llenemos la casa de luces, música y momentos nuestros."
+    };
+
+    let config = { ...DEFAULT_CONFIG };
+
+    // Load custom config from URL hash (#cfg=...) if present
+    try {
+      if (window.location.hash && window.location.hash.startsWith("#cfg=")) {
+        const b64 = window.location.hash.slice(5);
+        const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+        const decoded = JSON.parse(new TextDecoder().decode(bytes));
+        config = { ...config, ...decoded };
+      }
+    } catch (_) {}
+
+    const params = new URLSearchParams(window.location.search);
+    const editMode = params.get("editar") === "1";
+
+    const els = {
+      envRecipient: document.getElementById("envRecipient"),
+      envSender: document.getElementById("envSender"),
+      cardRecipient: document.getElementById("cardRecipient"),
+      cardSender: document.getElementById("cardSender"),
+      cardDate: document.getElementById("cardDate"),
+      cardTime: document.getElementById("cardTime"),
+      cardDress: document.getElementById("cardDress"),
+      cardMessage: document.getElementById("cardMessage"),
+      stageEnvelope: document.getElementById("stageEnvelope"),
+      stageInvitation: document.getElementById("stageInvitation"),
+      envelopeWrapper: document.getElementById("envelopeWrapper"),
+      btnCloseEnvelope: document.getElementById("btnCloseEnvelope"),
+      btnCustomize: document.getElementById("btnCustomize"),
+      customizeModal: document.getElementById("customizeModal"),
+      btnCloseModal: document.getElementById("btnCloseModal"),
+      btnCopyCustomLink: document.getElementById("btnCopyCustomLink"),
+      customLinkFeedback: document.getElementById("customLinkFeedback"),
+      inputRecipient: document.getElementById("inputRecipient"),
+      inputSender: document.getElementById("inputSender"),
+      inputDate: document.getElementById("inputDate"),
+      inputTime: document.getElementById("inputTime"),
+      inputDress: document.getElementById("inputDress"),
+      inputMessage: document.getElementById("inputMessage"),
+      btnSound: document.getElementById("btnSound"),
+      soundIcon: document.getElementById("soundIcon"),
+      soundLabel: document.getElementById("soundLabel"),
+      treeSvg: document.getElementById("treeSvg"),
+      ornamentsLayer: document.getElementById("ornamentsLayer"),
+      ornamentCount: document.getElementById("ornamentCount"),
+      fairyLights: document.getElementById("fairyLights"),
+      treeBgGlow: document.getElementById("treeBgGlow"),
+      btnToggleLights: document.getElementById("btnToggleLights"),
+      lightsLabel: document.getElementById("lightsLabel"),
+      btnAutoDecorate: document.getElementById("btnAutoDecorate"),
+      btnClearTree: document.getElementById("btnClearTree"),
+      topStarGroup: document.getElementById("topStarGroup"),
+      topStar: document.getElementById("topStar"),
+      starHint: document.getElementById("starHint"),
+      btnYes: document.getElementById("btnYes"),
+      btnNo: document.getElementById("btnNo"),
+      noMessage: document.getElementById("noMessage"),
+      rsvpSection: document.getElementById("rsvpSection"),
+      confirmationTicket: document.getElementById("confirmationTicket"),
+      ticketRecipient: document.getElementById("ticketRecipient"),
+      ticketDate: document.getElementById("ticketDate"),
+      ticketTime: document.getElementById("ticketTime"),
+      ticketTreeSummary: document.getElementById("ticketTreeSummary"),
+      ticketVibes: document.getElementById("ticketVibes"),
+      ticketSender: document.getElementById("ticketSender"),
+      btnWhatsAppReply: document.getElementById("btnWhatsAppReply"),
+      btnCopyReply: document.getElementById("btnCopyReply"),
+      btnCelebrateAgain: document.getElementById("btnCelebrateAgain"),
+      copyFeedback: document.getElementById("copyFeedback")
+    };
+
+    if (editMode) {
+      els.btnCustomize.classList.remove("hidden");
+    }
+
+    function applyConfigToUI() {
+      els.envRecipient.textContent = config.recipient;
+      els.envSender.textContent = config.sender;
+      els.cardRecipient.textContent = config.recipient;
+      els.cardSender.textContent = config.sender;
+      els.cardDate.textContent = config.date;
+      els.cardTime.textContent = config.time;
+      els.cardDress.textContent = config.dress;
+      els.cardMessage.textContent = config.message;
+
+      els.inputRecipient.value = config.recipient;
+      els.inputSender.value = config.sender;
+      els.inputDate.value = config.date;
+      els.inputTime.value = config.time;
+      els.inputDress.value = config.dress;
+      els.inputMessage.value = config.message;
+    }
+    applyConfigToUI();
+
+    // === WEB AUDIO FESTIVE CHIMES ===
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playNote(freq, startOffset, duration, vol = 0.08) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + startOffset);
+      gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + startOffset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startOffset + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + startOffset);
+      osc.stop(ctx.currentTime + startOffset + duration + 0.02);
+    }
+
+    function playJingleBells() {
+      const notes = [
+        [659.25, 0.0, 0.16], [659.25, 0.18, 0.16], [659.25, 0.36, 0.32],
+        [659.25, 0.72, 0.16], [659.25, 0.90, 0.16], [659.25, 1.08, 0.32],
+        [659.25, 1.44, 0.16], [783.99, 1.62, 0.16], [523.25, 1.80, 0.22],
+        [587.33, 2.04, 0.14], [659.25, 2.20, 0.48]
+      ];
+      notes.forEach(([f, t, d]) => playNote(f, t, d, 0.07));
+    }
+
+    function playPopChime(pitch = 880) {
+      playNote(pitch, 0, 0.18, 0.06);
+      playNote(pitch * 1.25, 0.07, 0.22, 0.04);
+    }
+
+    els.btnSound.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      els.soundIcon.textContent = soundEnabled ? "🔔" : "🔕";
+      els.soundLabel.textContent = soundEnabled ? "Sonido" : "Silencio";
+      if (soundEnabled) playPopChime(784);
+    });
+
+    // === ENVELOPE INTERACTION ===
+    function openEnvelope() {
+      if (els.envelopeWrapper.classList.contains("envelope-open")) return;
+      els.envelopeWrapper.classList.add("envelope-open");
+      playJingleBells();
+      setTimeout(() => {
+        els.stageEnvelope.classList.add("hidden");
+        els.stageInvitation.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 650);
+    }
+
+    els.envelopeWrapper.addEventListener("click", openEnvelope);
+    els.envelopeWrapper.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openEnvelope();
+      }
+    });
+
+    els.btnCloseEnvelope.addEventListener("click", () => {
+      els.stageInvitation.classList.add("hidden");
+      els.envelopeWrapper.classList.remove("envelope-open");
+      els.stageEnvelope.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // === INTERACTIVE TREE ===
+    let selectedOrnament = "🔴";
+    let lightsOn = false;
+    let starPlaced = false;
+    let ornaments = [];
+
+    document.querySelectorAll(".orn-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedOrnament = btn.dataset.ornament;
+        document.querySelectorAll(".orn-btn").forEach((b) => {
+          b.className = "orn-btn py-2 rounded-xl text-lg bg-white/5 border border-white/15 hover:border-amber-300/60 transition cursor-pointer";
+        });
+        btn.className = "orn-btn py-2 rounded-xl text-lg bg-amber-400/20 border-2 border-amber-300 transition cursor-pointer";
+        playPopChime(660);
+      });
+    });
+
+    function isInsideTree(x, y) {
+      if (y < 55 || y > 262) return false;
+      const progress = (y - 46) / (260 - 46);
+      const halfWidth = 10 + progress * 92;
+      return Math.abs(x - 140) <= halfWidth;
+    }
+
+    function renderOrnaments() {
+      els.ornamentsLayer.innerHTML = "";
+      ornaments.forEach((orn, idx) => {
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", orn.x);
+        text.setAttribute("y", orn.y);
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("dominant-baseline", "central");
+        text.setAttribute("font-size", "18");
+        text.setAttribute("class", "ornament-item");
+        text.textContent = orn.emoji;
+        text.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          ornaments.splice(idx, 1);
+          renderOrnaments();
+          playPopChime(440);
+        });
+        els.ornamentsLayer.appendChild(text);
+      });
+      const n = ornaments.length;
+      els.ornamentCount.textContent = n === 1 ? "1 adorno" : `${n} adornos`;
+    }
+
+    els.treeSvg.addEventListener("click", (e) => {
+      if (e.target.closest("#topStarGroup")) return;
+      const rect = els.treeSvg.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 280;
+      const y = ((e.clientY - rect.top) / rect.height) * 310;
+      if (isInsideTree(x, y)) {
+        ornaments.push({ x: Math.round(x), y: Math.round(y), emoji: selectedOrnament });
+        renderOrnaments();
+        playPopChime(587 + Math.min(ornaments.length * 30, 400));
+      }
+    });
+
+    function toggleStar() {
+      starPlaced = !starPlaced;
+      if (starPlaced) {
+        els.topStar.setAttribute("fill", "#fbbf24");
+        els.topStar.setAttribute("stroke", "#fef08a");
+        els.topStar.removeAttribute("stroke-dasharray");
+        els.topStar.classList.add("star-glow");
+        els.starHint.textContent = "¡Estrella puesta! Quedó espectacular ⭐✨";
+        playPopChime(1046.5);
+      } else {
+        els.topStar.setAttribute("fill", "rgba(251,191,36,0.22)");
+        els.topStar.setAttribute("stroke", "#fbbf24");
+        els.topStar.setAttribute("stroke-dasharray", "3 2");
+        els.topStar.classList.remove("star-glow");
+        els.starHint.textContent = "Tip: Tocá la estrella de la punta para coronar el árbol ⭐";
+      }
+    }
+
+    els.topStarGroup.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleStar();
+    });
+
+    function setLights(state) {
+      lightsOn = state;
+      els.fairyLights.setAttribute("opacity", lightsOn ? "1" : "0");
+      els.treeBgGlow.setAttribute("opacity", lightsOn ? "1" : "0");
+      els.lightsLabel.textContent = lightsOn ? "Apagar las luces" : "Encender las luces";
+    }
+
+    els.btnToggleLights.addEventListener("click", () => {
+      setLights(!lightsOn);
+      playPopChime(lightsOn ? 987.77 : 523.25);
+    });
+
+    els.btnAutoDecorate.addEventListener("click", () => {
+      ornaments = [
+        { x: 140, y: 88, emoji: "🎀" },
+        { x: 118, y: 118, emoji: "🔴" },
+        { x: 162, y: 116, emoji: "🟡" },
+        { x: 140, y: 148, emoji: "❤️" },
+        { x: 100, y: 168, emoji: "🍬" },
+        { x: 178, y: 166, emoji: "❄️" },
+        { x: 122, y: 196, emoji: "🟡" },
+        { x: 158, y: 198, emoji: "🔴" },
+        { x: 84, y: 228, emoji: "🔴" },
+        { x: 138, y: 232, emoji: "🎀" },
+        { x: 196, y: 226, emoji: "❤️" },
+        { x: 112, y: 248, emoji: "❄️" },
+        { x: 168, y: 248, emoji: "🟡" }
+      ];
+      renderOrnaments();
+      if (!starPlaced) toggleStar();
+      setLights(true);
+      playJingleBells();
+    });
+
+    els.btnClearTree.addEventListener("click", () => {
+      ornaments = [];
+      renderOrnaments();
+      if (starPlaced) toggleStar();
+      setLights(false);
+    });
+
+    // === VIBE / SNACKS PICKER ===
+    document.querySelectorAll(".vibe-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const isSelected = btn.dataset.selected === "true";
+        btn.dataset.selected = isSelected ? "false" : "true";
+        if (!isSelected) {
+          btn.className = "vibe-btn px-3 py-1.5 rounded-full text-xs font-medium bg-amber-400/20 border border-amber-300/60 text-amber-100 transition cursor-pointer";
+          playPopChime(740);
+        } else {
+          btn.className = "vibe-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white/5 border border-white/15 text-emerald-100 hover:border-amber-300/50 transition cursor-pointer";
+        }
+      });
+    });
+
+    function getSelectedVibes() {
+      const selected = [];
+      document.querySelectorAll(".vibe-btn[data-selected='true']").forEach((btn) => {
+        selected.push(btn.dataset.vibe);
+      });
+      return selected.length ? selected.join(" · ") : "Lo que vos elijas ❤️";
+    }
+
+    // === PLAYFUL RSVP ===
+    const noPhrases = [
+      "¿Segura? Hay cosas ricas y música navideña 👀",
+      "¡El arbolito te necesita para quedar lindo! 🥺",
+      "Daleee, te prometo abrazos ilimitados 🎄❤️",
+      "Bueno, este botón ya se rindió... ¡decí que sí! ✨"
+    ];
+    let noAttempts = 0;
+
+    function dodgeNoButton() {
+      if (noAttempts >= noPhrases.length) {
+        confirmInvitation();
+        return;
+      }
+      els.noMessage.textContent = noPhrases[noAttempts];
+      noAttempts++;
+      if (noAttempts >= noPhrases.length) {
+        els.btnNo.textContent = "Bueno, ¡sí! ❤️";
+        els.btnNo.style.transform = "translate(0, 0)";
+        els.btnNo.className = "px-5 py-3 rounded-2xl text-xs font-bold text-emerald-950 bg-amber-200 hover:bg-amber-100 transition cursor-pointer";
+      } else {
+        const dx = (Math.random() > 0.5 ? 1 : -1) * (25 + Math.random() * 40);
+        const dy = (Math.random() > 0.5 ? 1 : -1) * (8 + Math.random() * 14);
+        els.btnNo.style.transform = `translate(${dx}px, ${dy}px)`;
+      }
+      playPopChime(480);
+    }
+
+    els.btnNo.addEventListener("click", dodgeNoButton);
+
+    function buildReplyMessage() {
+      return `¡SÍ, obvio que armamos el arbolito juntos! 🎄❤️\nNos vemos el ${config.date} a las ${config.time}.\nMi combo ideal: ${getSelectedVibes()} ✨`;
+    }
+
+    function confirmInvitation() {
+      els.rsvpSection.classList.add("hidden");
+      els.confirmationTicket.classList.remove("hidden");
+
+      els.ticketRecipient.textContent = config.recipient;
+      els.ticketDate.textContent = config.date;
+      els.ticketTime.textContent = config.time;
+      els.ticketSender.textContent = config.sender;
+      els.ticketVibes.textContent = getSelectedVibes();
+
+      const treeBits = [];
+      treeBits.push(`${ornaments.length} ${ornaments.length === 1 ? "adorno" : "adornos"}`);
+      if (starPlaced) treeBits.push("estrella en la punta ⭐");
+      if (lightsOn) treeBits.push("luces encendidas ✨");
+      els.ticketTreeSummary.textContent = treeBits.join(", ");
+
+      els.btnWhatsAppReply.href = `https://wa.me/?text=${encodeURIComponent(buildReplyMessage())}`;
+
+      launchConfetti();
+      playJingleBells();
+      els.confirmationTicket.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    els.btnYes.addEventListener("click", confirmInvitation);
+    els.btnCelebrateAgain.addEventListener("click", () => {
+      launchConfetti();
+      playPopChime(880);
+    });
+
+    els.btnCopyReply.addEventListener("click", async () => {
+      const msg = buildReplyMessage();
+      try {
+        await navigator.clipboard.writeText(msg);
+        els.copyFeedback.textContent = "¡Mensaje copiado! Pegalo en WhatsApp 💌";
+      } catch (_) {
+        els.copyFeedback.textContent = msg;
+      }
+    });
+
+    // === CUSTOMIZE MODAL ===
+    els.btnCustomize.addEventListener("click", () => {
+      els.customizeModal.classList.remove("hidden");
+    });
+
+    els.btnCloseModal.addEventListener("click", () => {
+      els.customizeModal.classList.add("hidden");
+    });
+
+    els.customizeModal.addEventListener("click", (e) => {
+      if (e.target === els.customizeModal) els.customizeModal.classList.add("hidden");
+    });
+
+    els.btnCopyCustomLink.addEventListener("click", async () => {
+      config.recipient = els.inputRecipient.value.trim() || "Mi Amor";
+      config.sender = els.inputSender.value.trim() || "Tu novio";
+      config.date = els.inputDate.value.trim() || "Martes 8 de Diciembre";
+      config.time = els.inputTime.value.trim() || "20:00 hs";
+      config.dress = els.inputDress.value.trim() || "Comodidad + abrazos";
+      config.message = els.inputMessage.value.trim() || DEFAULT_CONFIG.message;
+      applyConfigToUI();
+
+      const bytes = new TextEncoder().encode(JSON.stringify(config));
+      let bin = "";
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      const b64 = btoa(bin);
+      const baseUrl = window.location.origin + window.location.pathname;
+      const shareUrl = `${baseUrl}#cfg=${b64}`;
+
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        els.customLinkFeedback.textContent = "¡Link copiado! Ya se lo podés mandar por WhatsApp 💌";
+      } catch (_) {
+        els.customLinkFeedback.textContent = shareUrl;
+      }
+    });
+
+    // === SNOWFALL CANVAS ===
+    const snowCanvas = document.getElementById("snowCanvas");
+    const snowCtx = snowCanvas.getContext("2d");
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    let snowFlakes = [];
+
+    function resizeCanvases() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function initSnow() {
+      snowFlakes = Array.from({ length: 55 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 1.2 + Math.random() * 2.8,
+        speedY: 0.4 + Math.random() * 1.1,
+        speedX: (Math.random() - 0.5) * 0.5,
+        opacity: 0.25 + Math.random() * 0.55
+      }));
+    }
+
+    function drawSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      snowFlakes.forEach((f) => {
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+        snowCtx.fill();
+
+        f.y += f.speedY;
+        f.x += f.speedX + Math.sin(f.y * 0.01) * 0.25;
+        if (f.y > snowCanvas.height + 5) {
+          f.y = -5;
+          f.x = Math.random() * snowCanvas.width;
+        }
+        if (f.x > snowCanvas.width + 5) f.x = -5;
+        if (f.x < -5) f.x = snowCanvas.width + 5;
+      });
+      requestAnimationFrame(drawSnow);
+    }
+
+    // === CONFETTI CANVAS ===
+    let confettiPieces = [];
+    let confettiAnimating = false;
+
+    function launchConfetti() {
+      const colors = ["#fbbf24", "#f87171", "#34d399", "#fef08a", "#fb7185", "#ffffff"];
+      for (let i = 0; i < 95; i++) {
+        confettiPieces.push({
+          x: confettiCanvas.width * (0.2 + Math.random() * 0.6),
+          y: confettiCanvas.height * 0.45,
+          vx: (Math.random() - 0.5) * 11,
+          vy: -6 - Math.random() * 9,
+          size: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          life: 1
+        });
+      }
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces = confettiPieces.filter((p) => p.life > 0.02 && p.y < confettiCanvas.height + 20);
+      confettiPieces.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.22;
+        p.vx *= 0.99;
+        p.rot += p.vrot;
+        p.life -= 0.008;
+
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate(p.rot);
+        confettiCtx.globalAlpha = Math.max(0, p.life);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        confettiCtx.restore();
+      });
+      if (confettiPieces.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimating = false;
+      }
+    }
+
+    window.addEventListener("resize", resizeCanvases);
+    resizeCanvases();
+    initSnow();
+    drawSnow();
+  </script>
+</body>
+</html>
